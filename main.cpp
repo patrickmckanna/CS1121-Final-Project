@@ -9,6 +9,13 @@ struct Job
     string status;
 };
 
+struct EditingQueue
+{
+    int job_ids[10]{};
+    int front = 0;
+    int count = 0;
+};
+
 Job* addJob(Job job_array[], int job_ID, string shoot_name, string status)
 {
 
@@ -56,7 +63,7 @@ Job* findJob(Job job_array[], int job_ID)
         
         if(job_array[index].job_ID == 0)
         {
-            return nullptr
+            return nullptr;
         }
 
         index = (index + 1) % 10;
@@ -65,17 +72,35 @@ Job* findJob(Job job_array[], int job_ID)
     return nullptr;
 }
 
+bool enqueue(EditingQueue&queue, int job_ID)
+{
+    if(queue.count == 10)
+    {
+        return false;
+    }
+    
+    else
+    {
+        int index = (queue.front + queue.count) % 10;
+        queue.job_ids[index] = job_ID;
+        queue.count++;
+        return true;
+    }
+}
 
 int main()
 {
+    EditingQueue queue;
     
-    Job job_array[10] = {};
+    Job job_array[10]{};
+       
 
-    addJob(job_array, 19, "Madalyn's Shoot", "Pending");
-
-    for(int i = 0; i < 10; i++)
+    if (addJob(job_array, 19, "Test Shoot", "Pending") != nullptr)
     {
-
-    }
-
+        if (enqueue(queue, 19))
+        {
+            cout << queue.job_ids[queue.front] << '\n';
+            cout << queue.count << '\n';
+        }
+    } 
 }
