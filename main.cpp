@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <stack>
 using namespace std;
 
 struct Job
@@ -101,7 +102,7 @@ int dequeue(EditingQueue& queue)
     return job_ID;
 }
 
-bool completeNext(EditingQueue& queue, Job job_array[])
+bool completeNext(EditingQueue& queue, Job job_array[], stack<int>& completed_ids)
 {
     if(queue.count == 0)
     {
@@ -118,6 +119,7 @@ bool completeNext(EditingQueue& queue, Job job_array[])
 
     dequeue(queue);
     job->status = "Complete";
+    completed_ids.push(job_ID);
     return true;
 }
 
@@ -126,6 +128,8 @@ int main()
     EditingQueue queue;
     
     Job job_array[10]{};
+
+    stack<int> completed_ids;
        
 
     if (addJob(job_array, 19, "Test Shoot", "Pending") != nullptr)
@@ -142,7 +146,18 @@ int main()
         enqueue(queue, 9);
     }
 
-    cout << dequeue(queue) << "\n"; // 19
-    cout << dequeue(queue) << "\n"; // 9
-    cout << dequeue(queue) << "\n"; // 0 (eqpty queue)
+    if(completeNext(queue, job_array, completed_ids))
+    {
+        Job* completed = findJob(job_array, 19);
+        if(completed != nullptr)
+        {
+            cout << completed->status << endl;
+            cout << completed_ids.top() << endl;
+        }
+
+        if(queue.count > 0)
+        {
+            cout << queue.job_ids[queue.front] << endl;
+        }
+    }
 }
