@@ -88,6 +88,39 @@ bool enqueue(EditingQueue&queue, int job_ID)
     }
 }
 
+int dequeue(EditingQueue& queue)
+{
+    if(queue.count == 0)
+    {
+        return 0;
+    }
+
+    int job_ID = queue.job_ids[queue.front];
+    queue.front = (queue.front + 1) % 10;
+    queue.count--;
+    return job_ID;
+}
+
+bool completeNext(EditingQueue& queue, Job job_array[])
+{
+    if(queue.count == 0)
+    {
+        return false;
+    }
+
+    int job_ID = queue.job_ids[queue.front];
+    Job* job = findJob(job_array, job_ID);
+    
+    if(job == nullptr)
+    {
+        return false;
+    }
+
+    dequeue(queue);
+    job->status = "Complete";
+    return true;
+}
+
 int main()
 {
     EditingQueue queue;
@@ -103,4 +136,13 @@ int main()
             cout << queue.count << '\n';
         }
     } 
+
+    if(addJob(job_array, 9, "Portrait Session", "Pending") != nullptr)
+    {
+        enqueue(queue, 9);
+    }
+
+    cout << dequeue(queue) << "\n"; // 19
+    cout << dequeue(queue) << "\n"; // 9
+    cout << dequeue(queue) << "\n"; // 0 (eqpty queue)
 }
