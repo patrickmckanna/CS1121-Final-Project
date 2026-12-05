@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <stack>
+#include <sstream>
 using namespace std;
 
 struct Job
@@ -16,6 +17,8 @@ struct EditingQueue
     int front = 0;
     int count = 0;
 };
+
+// ADD JOB FUNCTION -------------------------------------------------------------------------------------------
 
 Job* addJob(Job job_array[], int job_ID, string shoot_name, string status)
 {
@@ -46,6 +49,8 @@ Job* addJob(Job job_array[], int job_ID, string shoot_name, string status)
     return nullptr;
 }
 
+// FIND JOB FUNCTION -------------------------------------------------------------------------------------------
+
 Job* findJob(Job job_array[], int job_ID)
 {
         if(job_ID <= 0)
@@ -73,6 +78,8 @@ Job* findJob(Job job_array[], int job_ID)
     return nullptr;
 }
 
+// ENQUEUE FUNCTION -------------------------------------------------------------------------------------------
+
 bool enqueue(EditingQueue&queue, int job_ID)
 {
     if(queue.count == 10)
@@ -89,6 +96,8 @@ bool enqueue(EditingQueue&queue, int job_ID)
     }
 }
 
+// DEQUEUE FUNCTION -------------------------------------------------------------------------------------------
+
 int dequeue(EditingQueue& queue)
 {
     if(queue.count == 0)
@@ -101,6 +110,8 @@ int dequeue(EditingQueue& queue)
     queue.count--;
     return job_ID;
 }
+
+// COMPLETE NEXT FUNCTION -------------------------------------------------------------------------------------------
 
 bool completeNext(EditingQueue& queue, Job job_array[], stack<int>& completed_ids)
 {
@@ -123,41 +134,154 @@ bool completeNext(EditingQueue& queue, Job job_array[], stack<int>& completed_id
     return true;
 }
 
+// UNDO COMPLETE FUNCTION -------------------------------------------------------------------------------------------
+
+bool undoComplete(EditingQueue& queue, Job job_array[], stack<int>& completed_ids)
+{
+    if(completed_ids.empty() || queue.count == 10)
+    {
+        return false;
+    }
+
+    int job_ID = completed_ids.top();
+    Job* job = findJob(job_array, job_ID);
+    if(job == nullptr)
+    {
+        return false;
+    }
+
+    queue.front = (queue.front + 9) % 10;
+    queue.job_ids[queue.front] = job_ID;
+    queue.count++;
+
+    job->status = "Pending";
+    completed_ids.pop();
+    return true;
+}
+
+// -------------------------------------------------------------------------------------------
+
 int main()
 {
     EditingQueue queue;
-    
     Job job_array[10]{};
-
     stack<int> completed_ids;
-       
 
-    if (addJob(job_array, 19, "Test Shoot", "Pending") != nullptr)
+    string choice;
+    while (true)
     {
-        if (enqueue(queue, 19))
+        cout << "\n1. View next shoot\n2. Complete next\n3. Undo completion\n4. Find shoot by ID\n5. Add shoot\n0. Quit\nChoice: ";
+        if(!getline(cin, choice) || choice == "0")
         {
-            cout << queue.job_ids[queue.front] << '\n';
-            cout << queue.count << '\n';
+            break;
         }
-    } 
 
-    if(addJob(job_array, 9, "Portrait Session", "Pending") != nullptr)
-    {
-        enqueue(queue, 9);
+        if(choice == "2")
+        {
+            if(completeNext(queue, job_array, completed_ids))
+            {
+                cout << "Shoot marked complete." << endl;
+            }
+            else
+            {
+                cout << "No shoot could be completed." << endl;
+            }
+            continue;
+        }
+
+        if(choice == "3")
+        {
+            if(undoComplete(queue, job_array, completed_ids))
+            {
+                cout << "Shoot restored to the front of the queue." << endl;
+            }
+            else
+            {
+                cout << "No completion could be undone." << endl;
+            }
+            continue;
+        }
+
+        if(choice == "4" || choice == "5")
+        {
+            cout << "Job ID: ";
+            string input;
+            if(!getline(cin, input))
+            {
+                break;
+            }
+
+            istringstream id_input(input);
+            int job_id;
+            char extra;
+            if(!(id_input >> job_id) || job_id <= 0 || (id_input >> extra))
+            {
+                cout << "Enter a positive whole-number ID." << endl;
+                continue;
+            }
+
+            if(choice == "4")
+            {
+                Job* found = findJob(job_array, job_id);
+                if(found == nullptr)
+                {
+                    cout << "No shoot found with that ID." << endl;
+                }
+                else
+                {
+                    cout << found->shoot_name << " (ID: " << job_id << ") - " << found->status << endl;
+                }
+                continue;
+            }
+
+            if(queue.count == 10)
+            {
+                cout << "The editing queue is full." << endl;
+                continue;
+            }
+
+            cout << "Shoot name: ";
+            string shoot_name;
+            if(!getline(cin, shoot_name))
+            {
+                break;
+            }
+            if(shoot_name.find_first_not_of(" \t") == string::npos)
+            {
+                cout << "Enter a shoot name: " << endl;
+                continue;
+            }
+
+            if(addJob(job_array, job_id, shoot_name, "Pending") != nullptr)
+            {
+                enqueue(queue, job_id);
+                cout << "Shoot added." << endl;
+            }
+            else
+            {
+                cout << "That ID is already in use or the job table is full." << endl;
+            }
+            continue;
+        }
+
+        if(choice != "1")
+        {
+            cout << "Invalid choice. Try again.";
+            continue;
+        }
+
+        if(queue.count == 0)
+        {
+            cout << "No shoots waiting." << endl;
+            continue;
+        }
+
+        int next_id = queue.job_ids[queue.front];
+        Job* next = findJob(job_array, next_id);
+        if(next != nullptr)
+        {
+            cout << "Next shoot: " << next->shoot_name << " (ID: " << next_id << ")\n";
+        }
     }
 
-    if(completeNext(queue, job_array, completed_ids))
-    {
-        Job* completed = findJob(job_array, 19);
-        if(completed != nullptr)
-        {
-            cout << completed->status << endl;
-            cout << completed_ids.top() << endl;
-        }
-
-        if(queue.count > 0)
-        {
-            cout << queue.job_ids[queue.front] << endl;
-        }
-    }
 }
