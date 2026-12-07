@@ -159,6 +159,27 @@ bool undoComplete(EditingQueue& queue, Job job_array[], stack<int>& completed_id
     return true;
 }
 
+// PRINT CURRENT -------------------------------------------------------------------------------------------
+
+void printQueue(EditingQueue& queue, Job job_array[])
+{
+
+}
+
+// PRINT COMPLETED -------------------------------------------------------------------------------------------
+
+void printCompleted(stack<int> completed_ids, Job job_array[])
+{
+
+}
+
+// PRINT ALL -------------------------------------------------------------------------------------------
+
+void printAllJobs(Job job_array[])
+{
+
+}
+
 // -------------------------------------------------------------------------------------------
 
 int main()
