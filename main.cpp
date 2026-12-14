@@ -1,3 +1,4 @@
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <stack>
@@ -183,6 +184,9 @@ bool undoComplete(EditingQueue& queue, Job job_array[], stack<int>& completed_id
 
 void printAllJobs(Job job_array[])
 {
+    constexpr int id_width = 3;
+    constexpr int status_width = 16;
+    const auto original_flags = cout.flags();
     bool found_any = false;
 
     for(int i = 0; i < 10; i++)
@@ -195,13 +199,19 @@ void printAllJobs(Job job_array[])
 
         if(!found_any)
         {
-            cout << "\nID\t| Status\t| Shoot" << endl;
-            cout << "----------------------------------------" << endl;
+            cout << '\n' << left << setw(id_width) << "ID"
+                 << " | " << setw(status_width) << "Status" << " | Shoot\n";
+            cout << string(id_width + 1, '-') << '+'
+                 << string(status_width + 2, '-') << "+--------------------\n";
             found_any = true;
         }
 
-        cout << job.job_ID << "\t| " << statusLabel(job.status) << "\t| " << job.shoot_name << endl;
+        cout << setw(id_width) << job.job_ID
+             << " | " << setw(status_width) << statusLabel(job.status)
+             << " | " << job.shoot_name << '\n';
     }
+
+    cout.flags(original_flags);
 
     if(!found_any)
     {
