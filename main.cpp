@@ -221,22 +221,24 @@ int main()
     string choice;
     while (true)
     {
+        // Print menu with all options
         cout << "\n=== Photography Editing Queue ===" << endl << endl;
         cout << "Editing Queue (" << queue.count << " ready)\n1. View next edit\n2. Complete next\n3. Undo completion\n" << endl;
         cout << "Manage Shoots\n4. Find shoot by ID\n5. Add shoot\n6. Advance shoot status\n7. List all shoots\n\n0. Quit\n\nChoice: ";
         
+        // Check if there is no input or 0 is the input. If so, end program.
         if(!getline(cin, choice) || choice == "0")
         {
             break;
         }
 
+        // Get the job at the front of the queue, mark is as completed and print its info. If no shoots are in the queue, print that its so.
         if(choice == "2")
         {
             if(completeNext(queue, job_array, completed_ids))
             {
                 int completed_id = completed_ids.top();
                 Job* completed = findJob(job_array, completed_id);
-
 
                 cout << "Completed: " << completed->shoot_name << " (ID: " << completed_id << ")" << endl;
             }
@@ -247,6 +249,8 @@ int main()
             continue;
         }
 
+        // Get the most recent completed ID, make a new job with the info from the last completed job in a stack, resotre it, and print its info.
+        // If you cannot do that, print that its so.
         if(choice == "3")
         {
             if(undoComplete(queue, job_array, completed_ids))
@@ -263,6 +267,10 @@ int main()
             continue;
         }
 
+        // 4: Get an ID from the user. Only accept positive integers. If user doesn't input positive ints, reject input.
+        // Use findJob to find the job from the given ID. If a job is not found, state that.
+        // If a job is found, list its name, ID, description, and date/time. If no date/time, state unscheguled.
+        // 6: 
         if(choice == "4" || choice == "6")
         {
             cout << "Job ID: ";
@@ -296,11 +304,11 @@ int main()
                 cout << "Shoot date and time: ";
                 if(found->scheduled_at.empty())
                 {
-                    cout << "Unscheduled\n";
+                    cout << "Unscheduled" << endl;
                 }
                 else
                 {
-                    cout << found->scheduled_at << '\n';
+                    cout << found->scheduled_at << endl;
                 }
                 continue;
             }
